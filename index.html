@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<title>AI Web Pisalni Asistent</title>
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  color: white;
+  padding: 30px;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  background: #111;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 0 25px rgba(0,0,0,0.6);
+}
+
+h1 {
+  text-align: center;
+}
+
+select, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  padding: 12px 20px;
+  margin-top: 10px;
+  background: #00c853;
+  border: none;
+  color: white;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #00a043;
+}
+
+.result {
+  background: #222;
+  padding: 20px;
+  margin-top: 20px;
+  min-height: 140px;
+  border-radius: 10px;
+}
+
+.top-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.top-row select {
+  flex: 1;
+}
+</style>
+
+</head>
+
+<body>
+<div class="container">
+<h1>🧠 AI Pisalni Asistent</h1>
+<p>Izberi, kaj želiš ustvariti:</p>
+
+<div class="top-row">
+  <select id="type">
+    <option value="email">📧 E-mail</option>
+    <option value="ad">📢 Oglas</option>
+    <option value="social">📱 Social objava</option>
+    <option value="ideas">💡 Ideje / Brainstorming</option>
+  </select>
+
+  <select id="tone">
+    <option value="formal">Formalen</option>
+    <option value="friendly">Prijazen</option>
+    <option value="sales">Prodajen</option>
+    <option value="simple">Zelo preprost</option>
+  </select>
+
+  <select id="lang">
+    <option value="sl">Slovenščina</option>
+    <option value="en">Angleščina</option>
+  </select>
+</div>
+
+<textarea id="input" placeholder="Opiši, kaj želiš..."></textarea>
+<br>
+
+<button onclick="generate()">Ustvari</button>
+<button onclick="copyText()">Kopiraj rezultat</button>
+
+<div class="result" id="output"></div>
+<h2>Zgodovina</h2>
+<div id="history"></div>
+
+</div>
+
+<script>
+async function generate() {
+  const text = document.getElementById("input").value;
+  const type = document.getElementById("type").value;
+  const tone = document.getElementById("tone").value;
+  const lang = document.getElementById("lang").value;
+
+  document.getElementById("output").innerText = "AI razmišlja...";
+
+  const toneText = {
+    formal: "zelo formalen in profesionalen ton",
+    friendly: "topel in prijazen ton",
+    sales: "prodajno usmerjen, močno prepričljiv ton",
+    simple: "zelo preprost, pogovoren ton"
+  };
+
+  const langText = {
+    sl: "v slovenščini",
+    en: "v angleščini"
+  };
+
+  const types = {
+    email: "Napiši profesionalen email",
+    ad: "Napiši marketinški oglas",
+    social: "Napiši privlačno social media objavo",
+    ideas: "Ustvari kreativne ideje in predloge"
+  };
+
+  const finalPrompt = `${types[type]} ${langText[lang]}, uporabi ${toneText[tone]}. Tema: ${text}`;
+
+  const res = await fetch("http://localhost:3000/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json"},
+    body: JSON.stringify({ prompt: finalPrompt })
+  });
+
+  const data = await res.json();
+  const output = document.getElementById("output");
+output.innerText = data.result;
+
+// dodamo v zgodovino
+const historyBox = document.getElementById("history");
+const item = document.createElement("div");
+
+item.style.background = "#333";
+item.style.padding = "10px";
+item.style.marginTop = "10px";
+item.style.borderRadius = "8px";
+item.style.cursor = "pointer";
+
+item.innerText = data.result;
+
+// ko klikneš zgodovino → ponovno prikaže v glavno polje
+item.onclick = () => {
+  output.innerText = item.innerText;
+};
+
+historyBox.prepend(item);
+
+}
+
+function copyText() {
+  const text = document.getElementById("output").innerText;
+  navigator.clipboard.writeText(text);
+  alert("Besedilo kopirano! ✅");
+}
+</script>
+
+
+</body>
+</html>
